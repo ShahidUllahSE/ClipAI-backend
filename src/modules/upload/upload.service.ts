@@ -7,6 +7,7 @@ import { env } from '../../config'
 import { HTTP_STATUS } from '../../constants/http'
 import { UPLOAD_LIMITS } from '../../constants/projects'
 import { AppError } from '../../utils/AppError'
+import { subtitleService } from '../subtitle/subtitle.service'
 import { UploadModel } from './upload.model'
 import { UploadSessionModel } from './upload-session.model'
 
@@ -166,6 +167,8 @@ async function createUploadRecord(input: {
 }) {
   const publicUrl = `${env.PUBLIC_API_URL}/uploads/${input.storedFilename}`
   const upload = await UploadModel.create({ ...input, publicUrl })
+  // Subtitle extraction on upload — runs in the background, never blocks.
+  subtitleService.enqueue(upload._id.toString())
   return { upload: publicUpload(upload) }
 }
 

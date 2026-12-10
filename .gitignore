@@ -8,3 +8,5 @@ uploads
 .idea
 .vscode/
 coverage
+
+.env.production

@@ -9,6 +9,7 @@ import {
   notFoundHandler,
 } from './middleware/error.middleware'
 import { maintenanceGate } from './middleware/maintenance.middleware'
+import { handleStripeWebhook } from './modules/billing'
 import { apiRouter } from './routes'
 
 export function createApp() {
@@ -61,6 +62,8 @@ export function createApp() {
       credentials: true,
     }),
   )
+  // Stripe signs the raw body, so the webhook must run before JSON parsing.
+  app.post('/api/billing/webhook', express.raw({ type: 'application/json' }), handleStripeWebhook)
   app.use(express.json({ limit: '2mb' }))
   app.use(morgan(env.isDev ? 'dev' : 'combined'))
   app.use(maintenanceGate)

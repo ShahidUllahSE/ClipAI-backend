@@ -10,6 +10,8 @@ const uploadSchema = new Schema(
     durationSeconds: { type: Number, default: 0 },
     storagePath: { type: String, required: true },
     publicUrl: { type: String, required: true },
+    /** Auto-extracted subtitles (see modules/subtitle). */
+    subtitles: { type: Schema.Types.Mixed, default: null },
   },
   { timestamps: true, versionKey: false },
 )

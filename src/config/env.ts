@@ -56,6 +56,10 @@ const envSchema = z.object({
   DEFAULT_SMTP_PASSWORD: z.string().optional().default(''),
   SMTP_HOST: z.string().optional().default('smtp.gmail.com'),
   SMTP_PORT: z.coerce.number().optional().default(587),
+  STRIPE_SECRET_KEY: z.string().optional().default(''),
+  STRIPE_WEBHOOK_SECRET: z.string().optional().default(''),
+  STRIPE_PRICE_STANDARD: z.string().optional().default(''),
+  STRIPE_PRICE_PRO: z.string().optional().default(''),
 })
 
 const parsed = envSchema.safeParse(process.env)

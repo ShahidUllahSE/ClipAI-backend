@@ -279,7 +279,7 @@ export async function refineStretchedWords(
   return { words: out, refined }
 }
 
-async function transcribeUncached(
+export async function transcribeUncached(
   inputPath: string,
   durationSeconds: number,
   tempDir: string,

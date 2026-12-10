@@ -148,7 +148,8 @@ export const userService = {
       )
     }
 
-    const planId = (input.planId ??
+    // Paid plans are granted only by Stripe, so sign-up always uses the default plan.
+    const planId = (
       (settings.defaultPlanSlug as PlanId) ??
       'basic') as PlanId
     const user = await UserModel.create({
@@ -331,6 +332,13 @@ export const userService = {
     planId: PlanId,
   ): Promise<{ user: PublicUser }> {
     const user = await findUserOrFail(userId)
+    // Paid plans are granted only by Stripe after payment (see billing webhook).
+    if (planId !== 'basic') {
+      throw new AppError('Paid plans start at checkout.', HTTP_STATUS.PAYMENT_REQUIRED)
+    }
+    if (user.stripeSubscriptionId) {
+      throw new AppError('Cancel your current subscription before switching to Basic.', HTTP_STATUS.CONFLICT)
+    }
     const { resolvePlanQuota } = await import('../admin/admin.plans')
     user.planId = planId
     user.remainingEdits = await resolvePlanQuota(planId)
@@ -341,6 +349,11 @@ export const userService = {
 
   async cancelSubscription(userId: string): Promise<{ user: PublicUser }> {
     const user = await findUserOrFail(userId)
+    if (user.stripeSubscriptionId) {
+      const { cancelStripeSubscription } = await import('../billing/billing.service')
+      await cancelStripeSubscription(user.stripeSubscriptionId)
+      user.stripeSubscriptionId = null
+    }
     user.billingStatus = 'canceled'
     await user.save()
     return { user: toPublicUser(user) }

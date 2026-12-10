@@ -39,6 +39,7 @@ import { env } from "./config";
 import { connectDatabase, disconnectDatabase } from "./database/connection";
 import { seedAdminDefaults } from "./modules/admin/admin.seed";
 import { seedAdminUser } from "./database/seed";
+import { subtitleService } from "./modules/subtitle";
 
 async function bootstrap() {
   await connectDatabase();
@@ -50,6 +51,9 @@ async function bootstrap() {
     console.log(`ClipAI API running on http://localhost:${env.PORT}`);
     console.log(`Environment: ${env.NODE_ENV}`);
   });
+  void subtitleService.resumePending().catch((error) =>
+    console.error("[subtitles] resume failed", error),
+  );
 
   const shutdown = async (signal: string) => {
     console.log(`${signal} received. Shutting down...`);

@@ -10,14 +10,24 @@ import {
   probeDuration,
   probeHasAudio,
 } from './ffmpeg'
+import { transcribeUncached } from './groq-transcribe'
 import { extractJsonObject, geminiGenerateWithMedia, isBusyGeminiError } from './gemini'
-import { writeSrtFile, type CaptionCue } from './timed-edit'
+import {
+  compactWordTimings,
+  wordsToSentenceCues,
+  writeSrtFile,
+  type CaptionCue,
+  type TimedWord,
+} from './timed-edit'
 
 export type { CaptionCue }
 
+/** A caption line plus the word timings inside it (used for karaoke). */
+export type CaptionCueWithWords = CaptionCue & { words?: TimedWord[] }
+
 export interface CaptionTranscript {
   transcript: string
-  cues: CaptionCue[]
+  cues: CaptionCueWithWords[]
 }
 
 const MAX_INLINE_BYTES = 18 * 1024 * 1024
@@ -142,9 +152,58 @@ async function transcribeAudioBuffer(
   return { transcript, cues }
 }
 
+/** Attach each word to the caption line whose time range contains it. */
+function attachWords(cues: CaptionCue[], words: TimedWord[]): CaptionCueWithWords[] {
+  return cues.map((cue) => {
+    const inside = words.filter(
+      (w) => w.start >= cue.start - 0.05 && w.start < cue.end + 0.05,
+    )
+    return inside.length ? { ...cue, words: inside } : { ...cue }
+  })
+}
+
+/** Groq Whisper gives word-level timings, so lines and karaoke are accurate. */
+async function transcribeWithGroqWords(inputPath: string): Promise<CaptionTranscript> {
+  const durationSeconds = await probeDuration(inputPath)
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clipai-captions-'))
+
+  try {
+    const result = await transcribeUncached(inputPath, durationSeconds, tempDir)
+    // Whisper sometimes returns punctuation for music or silence; those are not words.
+    const spoken = result.words.filter((w) => /[\p{L}\p{N}]/u.test(w.word))
+    const words = compactWordTimings(spoken)
+    const cues = normalizeCues(wordsToSentenceCues(words), durationSeconds)
+    return {
+      transcript: words.length ? result.transcript.trim() : '',
+      cues: attachWords(cues, words),
+    }
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true })
+  }
+}
+
 export async function transcribeVideoCaptions(
   inputPath: string,
 ): Promise<CaptionTranscript> {
+  if (env.GROQ_API_KEY) {
+    try {
+      return await transcribeWithGroqWords(inputPath)
+    } catch (error) {
+      if (error instanceof AppError) throw error
+      if (!env.GEMINI_API_KEY) {
+        throw new AppError(
+          error instanceof Error ? error.message : 'Caption transcription failed.',
+          HTTP_STATUS.BAD_GATEWAY,
+        )
+      }
+      // Fall back to Gemini below when Groq fails and a Gemini key exists.
+    }
+  }
+
+  return transcribeWithGemini(inputPath)
+}
+
+async function transcribeWithGemini(inputPath: string): Promise<CaptionTranscript> {
   if (!env.GEMINI_API_KEY) {
     throw new AppError(
       'Gemini is not configured. Set GEMINI_API_KEY to generate captions from video audio.',

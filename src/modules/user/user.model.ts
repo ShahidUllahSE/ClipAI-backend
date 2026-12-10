@@ -68,6 +68,8 @@ const userSchema = new Schema(
       enum: BILLING_STATUSES,
       default: 'active',
     },
+    stripeCustomerId: { type: String, default: null, index: true },
+    stripeSubscriptionId: { type: String, default: null },
     emailVerified: {
       type: Boolean,
       default: false,
