@@ -1,7 +1,8 @@
-export const PLAN_IDS = ['basic', 'standard', 'pro', 'unlimited'] as const
+export const PLAN_IDS = ['test', 'basic', 'standard', 'pro', 'unlimited'] as const
 export type PlanId = (typeof PLAN_IDS)[number]
 
 export const PLAN_EDIT_QUOTA: Record<PlanId, number> = {
+  test: 5,
   basic: 80,
   standard: 200,
   pro: 400,

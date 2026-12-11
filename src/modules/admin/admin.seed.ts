@@ -7,6 +7,12 @@ const PLAN_META: Record<
   (typeof PLAN_IDS)[number],
   { name: string; price: number; description: string; features: string[] }
 > = {
+  test: {
+    name: 'Test',
+    price: 1,
+    description: 'Temporary $1 plan for testing checkout.',
+    features: ['5 render tokens each cycle', 'For checkout testing only'],
+  },
   basic: {
     name: 'Basic',
     price: 20,

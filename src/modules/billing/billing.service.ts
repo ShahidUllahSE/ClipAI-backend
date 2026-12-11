@@ -4,7 +4,7 @@ import { HTTP_STATUS } from '../../constants/http'
 import { AppError } from '../../utils/AppError'
 
 /** Every plan is paid through Stripe; nothing is activated without a checkout. */
-export const PAID_PLAN_IDS = ['basic', 'standard', 'pro'] as const
+export const PAID_PLAN_IDS = ['test', 'basic', 'standard', 'pro'] as const
 export type PaidPlanId = (typeof PAID_PLAN_IDS)[number]
 
 /** Subscription states that still bill the customer. */
@@ -22,6 +22,7 @@ export function stripe(): Stripe {
 
 function priceByPlan(): Record<PaidPlanId, string> {
   return {
+    test: env.STRIPE_PRICE_TEST,
     basic: env.STRIPE_PRICE_BASIC,
     standard: env.STRIPE_PRICE_STANDARD,
     pro: env.STRIPE_PRICE_PRO,

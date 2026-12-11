@@ -58,6 +58,7 @@ const envSchema = z.object({
   SMTP_PORT: z.coerce.number().optional().default(587),
   STRIPE_SECRET_KEY: z.string().optional().default(''),
   STRIPE_WEBHOOK_SECRET: z.string().optional().default(''),
+  STRIPE_PRICE_TEST: z.string().optional().default(''),
   STRIPE_PRICE_BASIC: z.string().optional().default(''),
   STRIPE_PRICE_STANDARD: z.string().optional().default(''),
   STRIPE_PRICE_PRO: z.string().optional().default(''),

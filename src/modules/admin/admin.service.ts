@@ -173,6 +173,7 @@ export const adminService = {
       },
       revenue: (() => {
         const fallbackPrices: Record<string, number> = {
+          test: 1,
           basic: 20,
           standard: 40,
           pro: 49,
