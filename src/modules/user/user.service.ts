@@ -327,26 +327,6 @@ export const userService = {
     return { message: 'Verification email sent. Check your inbox.' }
   },
 
-  async setPlan(
-    userId: string,
-    planId: PlanId,
-  ): Promise<{ user: PublicUser }> {
-    const user = await findUserOrFail(userId)
-    // Paid plans are granted only by Stripe after payment (see billing webhook).
-    if (planId !== 'basic') {
-      throw new AppError('Paid plans start at checkout.', HTTP_STATUS.PAYMENT_REQUIRED)
-    }
-    if (user.stripeSubscriptionId) {
-      throw new AppError('Cancel your current subscription before switching to Basic.', HTTP_STATUS.CONFLICT)
-    }
-    const { resolvePlanQuota } = await import('../admin/admin.plans')
-    user.planId = planId
-    user.remainingEdits = await resolvePlanQuota(planId)
-    user.billingStatus = 'active'
-    await user.save()
-    return { user: toPublicUser(user) }
-  },
-
   async cancelSubscription(userId: string): Promise<{ user: PublicUser }> {
     const user = await findUserOrFail(userId)
     if (user.stripeSubscriptionId) {

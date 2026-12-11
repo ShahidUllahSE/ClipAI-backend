@@ -14,7 +14,7 @@ export const jobService = {
     if (!user) throw new AppError('Not signed in.', HTTP_STATUS.UNAUTHORIZED)
     if (user.billingStatus !== 'active') {
       throw new AppError(
-        'Choose a plan to start rendering. No payment is required yet.',
+        'Choose a plan to start rendering.',
         HTTP_STATUS.PAYMENT_REQUIRED,
       )
     }

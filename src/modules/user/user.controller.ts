@@ -72,13 +72,6 @@ export const userController = {
     )
   }),
 
-  setPlan: asyncHandler(async (req, res) => {
-    sendSuccess(
-      res,
-      await userService.setPlan(requireUserId(req), req.body.planId as PlanId),
-    )
-  }),
-
   cancelSubscription: asyncHandler(async (req, res) => {
     sendSuccess(res, await userService.cancelSubscription(requireUserId(req)))
   }),

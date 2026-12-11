@@ -49,6 +49,3 @@ export const verifyEmailSchema = z.object({
   token: z.string().min(1, 'Token is required.'),
 })
 
-export const setPlanSchema = z.object({
-  planId: z.enum(PLAN_IDS),
-})

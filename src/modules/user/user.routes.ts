@@ -8,7 +8,6 @@ import {
   loginSchema,
   registerSchema,
   resetPasswordSchema,
-  setPlanSchema,
   updateProfileSchema,
   verifyEmailSchema,
 } from './user.validation'
@@ -50,12 +49,6 @@ router.post(
   '/resend-verification',
   requireAuth,
   userController.resendVerification,
-)
-router.post(
-  '/plan',
-  requireAuth,
-  validate(setPlanSchema),
-  userController.setPlan,
 )
 router.post(
   '/cancel-subscription',
