@@ -176,7 +176,7 @@ export const adminService = {
           test: 1,
           basic: 20,
           standard: 40,
-          pro: 49,
+          pro: 60,
           unlimited: 99,
         }
         const priceBySlug = Object.fromEntries(

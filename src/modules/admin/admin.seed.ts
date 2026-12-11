@@ -35,7 +35,7 @@ const PLAN_META: Record<
   },
   pro: {
     name: 'Pro',
-    price: 49,
+    price: 60,
     description: 'High-volume short-form publishing.',
     features: [
       '400 render tokens each cycle',
