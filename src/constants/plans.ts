@@ -9,7 +9,11 @@ export const PLAN_EDIT_QUOTA: Record<PlanId, number> = {
   unlimited: 9999,
 }
 
+/** Credits granted once to a new account when its email is verified. */
+export const FREE_TRIAL_CREDITS = 10
+
 export const BILLING_STATUSES = [
+  'trial',
   'active',
   'past_due',
   'canceled',

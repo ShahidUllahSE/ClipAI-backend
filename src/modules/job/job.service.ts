@@ -12,7 +12,7 @@ export const jobService = {
   async start(projectId: string, userId: string) {
     const user = await UserModel.findById(userId)
     if (!user) throw new AppError('Not signed in.', HTTP_STATUS.UNAUTHORIZED)
-    if (user.billingStatus !== 'active') {
+    if (user.billingStatus !== 'active' && user.billingStatus !== 'trial') {
       throw new AppError(
         'Choose a plan to start rendering.',
         HTTP_STATUS.PAYMENT_REQUIRED,

@@ -7,6 +7,7 @@ export const TOKEN_LEDGER_REASONS = [
   'admin_deduct',
   'admin_reset',
   'plan_change',
+  'free_trial',
 ] as const
 
 const tokenLedgerSchema = new Schema(

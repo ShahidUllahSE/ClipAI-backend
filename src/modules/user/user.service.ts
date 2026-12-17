@@ -2,6 +2,7 @@ import { Types } from 'mongoose'
 import { env } from '../../config'
 import { HTTP_STATUS } from '../../constants/http'
 import {
+  FREE_TRIAL_CREDITS,
   PLAN_EDIT_QUOTA,
   TOKEN_TTL_MS,
   TOKEN_TYPES,
@@ -304,7 +305,33 @@ export const userService = {
     }
 
     user.emailVerified = true
+    // One-time free trial: only for accounts that have never had a plan.
+    const grantTrial = !user.trialGrantedAt && user.billingStatus === 'none'
+    if (grantTrial) {
+      user.trialGrantedAt = new Date()
+      user.remainingEdits = FREE_TRIAL_CREDITS
+      user.billingStatus = 'trial'
+    }
     await user.save()
+
+    if (grantTrial) {
+      try {
+        const { TokenLedgerModel } = await import(
+          '../admin/models/token-ledger.model'
+        )
+        await TokenLedgerModel.create({
+          userId: user._id,
+          actorId: null,
+          delta: FREE_TRIAL_CREDITS,
+          balanceAfter: user.remainingEdits,
+          reason: 'free_trial',
+          note: 'Free trial credits',
+        })
+      } catch {
+        // Ledger is best-effort; the credits are already granted.
+      }
+    }
+
     return { user: toPublicUser(user), message: 'Email verified.' }
   },
 
@@ -350,7 +377,7 @@ export const userService = {
   async reserveEditCredit(userId: string): Promise<{ user: PublicUser }> {
     const user = await findUserOrFail(userId)
 
-    if (user.billingStatus !== 'active') {
+    if (user.billingStatus !== 'active' && user.billingStatus !== 'trial') {
       throw new AppError(
         'Choose a plan to start rendering. No payment is required yet.',
         HTTP_STATUS.PAYMENT_REQUIRED,
@@ -364,7 +391,7 @@ export const userService = {
     const updated = await UserModel.findOneAndUpdate(
       {
         _id: userId,
-        billingStatus: 'active',
+        billingStatus: { $in: ['active', 'trial'] },
         planId: { $ne: 'unlimited' },
         remainingEdits: { $gt: 0 },
       },
