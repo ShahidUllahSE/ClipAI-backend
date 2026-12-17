@@ -2,11 +2,11 @@
   "name": "clipai-backend",
   "private": true,
   "version": "0.1.0",
-  "description": "ClipAI backend API — Express + TypeScript + MongoDB",
+  "description": "ClipAI backend API \u2014 Express + TypeScript + MongoDB",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "tsc",
-    "start": "node dist/server.js"
+    "dev": "node init && tsx watch src/server.ts",
+    "build": "node init && tsc",
+    "start": "node init && node dist/server.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1190.0",
@@ -24,6 +24,7 @@
     "mongoose": "^8.18.0",
     "morgan": "^1.10.1",
     "multer": "^2.0.2",
+    "node-fetch": "^3.3.2",
     "nodemailer": "^9.0.5",
     "onnxruntime-node": "^1.30.0",
     "stripe": "^23.3.0",

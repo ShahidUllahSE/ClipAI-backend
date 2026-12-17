@@ -64,6 +64,7 @@ const envSchema = z.object({
   STRIPE_PRICE_BASIC: z.string().optional().default(''),
   STRIPE_PRICE_STANDARD: z.string().optional().default(''),
   STRIPE_PRICE_PRO: z.string().optional().default(''),
+  STRIPE_PRICE_UNLIMITED: z.string().optional().default(''),
 })
 
 const parsed = envSchema.safeParse(process.env)
